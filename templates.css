@@ -1,0 +1,202 @@
+/* Profile Avatar Shared Styling */
+.res-avatar {
+    width: 75px;
+    height: 75px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #e2e8f0;
+}
+
+/* ================= 1. MODERN PROFESSIONAL TEMPLATE ================= */
+.template-modern {
+    font-family: 'Inter', sans-serif;
+    color: #1e293b;
+}
+.template-modern .res-header {
+    border-bottom: 2px solid #4f46e5;
+    padding-bottom: 15px;
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.template-modern .header-left {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+.template-modern .res-name {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #4f46e5;
+    line-height: 1.2;
+}
+.template-modern .res-title {
+    font-size: 1rem;
+    font-weight: 500;
+    color: #64748b;
+    margin-top: 4px;
+}
+.template-modern .res-contact-info {
+    font-size: 0.85rem;
+    text-align: right;
+    color: #475569;
+    line-height: 1.5;
+}
+.template-modern .res-section-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #4f46e5;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 4px;
+    margin-top: 18px;
+    margin-bottom: 10px;
+}
+.template-modern .res-item-header {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+.template-modern .res-item-sub {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    color: #64748b;
+    margin-bottom: 4px;
+}
+.template-modern .res-desc {
+    font-size: 0.85rem;
+    color: #334155;
+    margin-top: 4px;
+    white-space: pre-line;
+}
+
+/* ================= 2. SIMPLE MINIMAL TEMPLATE ================= */
+.template-minimal {
+    font-family: 'Inter', sans-serif;
+    color: #000000;
+}
+.template-minimal .res-header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+.template-minimal .res-avatar {
+    margin: 0 auto 10px auto;
+    display: block;
+}
+.template-minimal .res-name {
+    font-size: 2.2rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+.template-minimal .res-contact-info {
+    font-size: 0.85rem;
+    color: #555;
+    margin-top: 8px;
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+.template-minimal .res-section-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-bottom: 1px solid #000;
+    padding-bottom: 2px;
+    margin-top: 20px;
+    margin-bottom: 10px;
+}
+.template-minimal .res-item-header {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+.template-minimal .res-item-sub {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    font-style: italic;
+    color: #444;
+    margin-bottom: 4px;
+}
+.template-minimal .res-desc {
+    font-size: 0.85rem;
+    color: #222;
+    margin-top: 3px;
+    white-space: pre-line;
+}
+
+/* ================= 3. CREATIVE COLORFUL TEMPLATE ================= */
+.template-creative {
+    font-family: 'Inter', sans-serif;
+    color: #334155;
+}
+.template-creative-grid {
+    display: grid;
+    grid-template-columns: 32% 68%;
+    gap: 20px;
+    min-height: 267mm;
+}
+.template-creative .left-col {
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 25px 15px;
+    margin: -15mm 0 -15mm -15mm;
+}
+.template-creative .left-col .res-avatar {
+    border-color: #38bdf8;
+    margin-bottom: 15px;
+}
+.template-creative .left-col h3 {
+    color: #38bdf8;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-bottom: 1px solid #334155;
+    padding-bottom: 4px;
+    margin-top: 20px;
+    margin-bottom: 10px;
+}
+.template-creative .left-col p {
+    font-size: 0.8rem;
+    color: #cbd5e1;
+    margin-bottom: 6px;
+    word-break: break-word;
+}
+.template-creative .right-col {
+    padding-top: 5px;
+}
+.template-creative .res-section-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #0f172a;
+    text-transform: uppercase;
+    border-bottom: 2px solid #0284c7;
+    padding-bottom: 3px;
+    margin-top: 15px;
+    margin-bottom: 8px;
+}
+.template-creative .res-item-header {
+    font-weight: 600;
+    font-size: 0.9rem;
+    display: flex;
+    justify-content: space-between;
+}
+.template-creative .res-item-sub {
+    font-size: 0.8rem;
+    color: #64748b;
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 3px;
+}
+.template-creative .res-desc {
+    font-size: 0.8rem;
+    color: #334155;
+    white-space: pre-line;
+}

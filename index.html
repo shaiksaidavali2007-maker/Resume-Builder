@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProResume - Modern Resume Builder</title>
+    <!-- Google Fonts & FontAwesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --secondary: #06b6d4;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #cbd5e1;
+            --radius: 10px;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+        }
+
+        /* --- Screens --- */
+        .screen {
+            display: none;
+            width: 100%;
+            min-height: 100vh;
+        }
+        .screen.active {
+            display: flex;
+        }
+
+        /* --- Welcome / Login Screen --- */
+        #welcome-screen {
+            background: linear-gradient(135deg, #4f46e5 0%, #06b6d4 100%);
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .welcome-card {
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            max-width: 450px;
+            width: 100%;
+            text-align: center;
+        }
+        .welcome-card h1 {
+            font-size: 2.2rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        .welcome-card p {
+            color: var(--text-muted);
+            margin-bottom: 30px;
+            font-size: 0.95rem;
+        }
+
+        /* --- Form Elements & Buttons --- */
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--text-main);
+        }
+        .form-control {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 0.95rem;
+            outline: none;
+            transition: var(--transition);
+        }
+        .form-control:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+        }
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: var(--radius);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            width: 100%;
+        }
+        .btn:hover {
+            background-color: var(--primary-dark);
+        }
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            width: auto;
+        }
+        .btn-outline:hover {
+            background: var(--primary);
+            color: white;
+        }
+        .btn-danger {
+            background-color: #ef4444;
+            color: white;
+            padding: 6px 12px;
+            font-size: 0.85rem;
+            width: auto;
+        }
+        .btn-danger:hover {
+            background-color: #dc2626;
+        }
+
+        /* --- Builder Screen Layout --- */
+        #builder-screen {
+            flex-direction: column;
+        }
+        header {
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--border);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+        .header-actions .btn {
+            width: auto;
+        }
+
+        .builder-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            height: calc(100vh - 70px);
+            overflow: hidden;
+        }
+        @media (max-width: 1024px) {
+            .builder-container {
+                grid-template-columns: 1fr;
+                height: auto;
+                overflow: auto;
+            }
+        }
+
+        /* --- Editor Panel --- */
+        .editor-panel {
+            background: var(--card-bg);
+            overflow-y: auto;
+            padding: 30px;
+            border-right: 1px solid var(--border);
+        }
+        .section-tabs {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+            border-bottom: 1px solid var(--border);
+        }
+        .tab-btn {
+            background: #f1f5f9;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            white-space: nowrap;
+            color: var(--text-muted);
+            transition: var(--transition);
+        }
+        .tab-btn.active, .tab-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .form-section {
+            display: none;
+        }
+        .form-section.active {
+            display: block;
+        }
+        .form-section h3 {
+            font-size: 1.25rem;
+            margin-bottom: 20px;
+            color: var(--text-main);
+            border-left: 4px solid var(--primary);
+            padding-left: 10px;
+        }
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        @media (max-width: 600px) {
+            .row { grid-template-columns: 1fr; }
+        }
+        .dynamic-item {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            padding: 15px;
+            border-radius: var(--radius);
+            margin-bottom: 15px;
+            position: relative;
+        }
+        .dynamic-item .remove-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+        }
+        .add-btn {
+            background: #e2e8f0;
+            color: var(--text-main);
+            margin-bottom: 20px;
+        }
+        .add-btn:hover {
+            background: #cbd5e1;
+        }
+
+        /* --- Preview Panel --- */
+        .preview-panel {
+            background: #e2e8f0;
+            overflow-y: auto;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .template-selector {
+            background: var(--card-bg);
+            padding: 8px 15px;
+            border-radius: 30px;
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+        }
+        .tpl-btn {
+            background: none;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            color: var(--text-muted);
+            transition: var(--transition);
+        }
+        .tpl-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* --- Resume Paper Container --- */
+        .resume-paper {
+            width: 210mm;
+            min-height: 297mm;
+            background: white;
+            padding: 15mm;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+            box-sizing: border-box;
+            margin-bottom: 40px;
+            transform-origin: top center;
+            transition: transform 0.2s ease;
+        }
+
+        /* --- Template Styles --- */
+        .res-avatar {
+            width: 75px;
+            height: 75px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #e2e8f0;
+        }
+
+        /* 1. Modern Professional */
+        .template-modern { font-family: 'Inter', sans-serif; color: #1e293b; }
+        .template-modern .res-header { border-bottom: 2px solid #4f46e5; padding-bottom: 15px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+        .template-modern .header-left { display: flex; align-items: center; gap: 15px; }
+        .template-modern .res-name { font-size: 2rem; font-weight: 700; color: #4f46e5; line-height: 1.2; }
+        .template-modern .res-title { font-size: 1rem; font-weight: 500; color: #64748b; margin-top: 4px; }
+        .template-modern .res-contact-info { font-size: 0.85rem; text-align: right; color: #475569; line-height: 1.5; }
+        .template-modern .res-section-title { font-size: 1rem; font-weight: 700; color: #4f46e5; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; margin-top: 18px; margin-bottom: 10px; }
+        .template-modern .res-item-header { display: flex; justify-content: space-between; font-weight: 600; font-size: 0.95rem; }
+        .template-modern .res-item-sub { display: flex; justify-content: space-between; font-size: 0.85rem; color: #64748b; margin-bottom: 4px; }
+        .template-modern .res-desc { font-size: 0.85rem; color: #334155; margin-top: 4px; white-space: pre-line; }
+
+        /* 2. Simple Minimal */
+        .template-minimal { font-family: 'Inter', sans-serif; color: #000000; }
+        .template-minimal .res-header { text-align: center; margin-bottom: 25px; }
+        .template-minimal .res-avatar { margin: 0 auto 10px auto; display: block; }
+        .template-minimal .res-name { font-size: 2.2rem; font-weight: 700; letter-spacing: 1px; }
+        .template-minimal .res-contact-info { font-size: 0.85rem; color: #555; margin-top: 8px; display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; }
+        .template-minimal .res-section-title { font-size: 0.95rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid #000; padding-bottom: 2px; margin-top: 20px; margin-bottom: 10px; }
+        .template-minimal .res-item-header { display: flex; justify-content: space-between; font-weight: 600; font-size: 0.9rem; }
+        .template-minimal .res-item-sub { display: flex; justify-content: space-between; font-size: 0.85rem; font-style: italic; color: #444; margin-bottom: 4px; }
+        .template-minimal .res-desc { font-size: 0.85rem; color: #222; margin-top: 3px; white-space: pre-line; }
+
+        /* 3. Creative Colorful */
+        .template-creative { font-family: 'Inter', sans-serif; color: #334155; }
+        .template-creative-grid { display: grid; grid-template-columns: 32% 68%; gap: 20px; min-height: 267mm; }
+        .template-creative .left-col { background: #0f172a; color: #f8fafc; padding: 25px 15px; margin: -15mm 0 -15mm -15mm; }
+        .template-creative .left-col .res-avatar { border-color: #38bdf8; margin-bottom: 15px; }
+        .template-creative .left-col h3 { color: #38bdf8; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid #334155; padding-bottom: 4px; margin-top: 20px; margin-bottom: 10px; }
+        .template-creative .left-col p { font-size: 0.8rem; color: #cbd5e1; margin-bottom: 6px; word-break: break-word; }
+        .template-creative .right-col { padding-top: 5px; }
+        .template-creative .res-section-title { font-size: 0.95rem; font-weight: 700; color: #0f172a; text-transform: uppercase; border-bottom: 2px solid #0284c7; padding-bottom: 3px; margin-top: 15px; margin-bottom: 8px; }
+        .template-creative .res-item-header { font-weight: 600; font-size: 0.9rem; display: flex; justify-content: space-between; }
+        .template-creative .res-item-sub { font-size: 0.8rem; color: #64748b; display: flex; justify-content: space-between; margin-bottom: 3px; }
+        .template-creative .res-desc { font-size: 0.8rem; color: #334155; white-space: pre-line; }
+
+        /* --- Print Styling --- */
+        @media print {
+            body { background: white; }
+            header, .editor-panel, .template-selector, .header-actions { display: none !important; }
+            .builder-container { display: block; }
+            .preview-panel { background: white; padding: 0; }
+            .resume-paper { box-shadow: none; margin: 0; width: 100%; height: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ================= WELCOME / LOGIN SCREEN ================= -->
+    <div id="welcome-screen" class="screen active">
+        <div class="welcome-card">
+            <h1><i class="fa-solid fa-file-lines"></i> ProResume</h1>
+            <p>Craft a professional resume in minutes. Enter your details, choose a template, and download your PDF.</p>
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="user-name-input">Your Full Name</label>
+                    <input type="text" id="user-name-input" class="form-control" placeholder="e.g. Alex Morgan" required>
+                </div>
+                <button type="submit" class="btn">Get Started</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= BUILDER SCREEN ================= -->
+    <div id="builder-screen" class="screen">
+        <header>
+            <div class="logo">
+                <i class="fa-solid fa-file-lines"></i> ProResume Builder
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-outline" id="reset-btn" title="Clear all data"><i class="fa-solid fa-rotate-right"></i> Reset</button>
+                <button class="btn" id="print-btn"><i class="fa-solid fa-download"></i> Save as PDF / Print</button>
+            </div>
+        </header>
+
+        <div class="builder-container">
+            <!-- EDITOR SIDE -->
+            <div class="editor-panel">
+                <div class="section-tabs">
+                    <button class="tab-btn active" data-target="sec-personal">Personal</button>
+                    <button class="tab-btn" data-target="sec-education">Education</button>
+                    <button class="tab-btn" data-target="sec-skills">Skills</button>
+                    <button class="tab-btn" data-target="sec-experience">Experience</button>
+                    <button class="tab-btn" data-target="sec-projects">Projects</button>
+                    <button class="tab-btn" data-target="sec-certifications">Certificates</button>
+                </div>
+
+                <!-- 1. Personal Information -->
+                <div id="sec-personal" class="form-section active">
+                    <h3>Personal Information</h3>
+                    <div class="row">
+                        <div class="form-group">
+                            <label>Full Name</label>
+                            <input type="text" id="fullName" class="form-control" placeholder="Alex Morgan">
+                        </div>
+                        <div class="form-group">
+                            <label>Job Title / Role</label>
+                            <input type="text" id="jobTitle" class="form-control" placeholder="Full Stack Developer">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="form-group">
+                            <label>Email Address</label>
+                            <input type="email" id="email" class="form-control" placeholder="alex@example.com">
+                        </div>
+                        <div class="form-group">
+                            <label>Phone Number</label>
+                            <input type="text" id="phone" class="form-control" placeholder="+1 (555) 019-2834">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="form-group">
+                            <label>Address / Location</label>
+                            <input type="text" id="address" class="form-control" placeholder="San Francisco, CA">
+                        </div>
+                        <div class="form-group">
+                            <label>LinkedIn Profile</label>
+                            <input type="text" id="linkedin" class="form-control" placeholder="linkedin.com/in/alexmorgan">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="form-group">
+                            <label>GitHub / Portfolio Profile</label>
+                            <input type="text" id="github" class="form-control" placeholder="github.com/alexmorgan">
+                        </div>
+                        <div class="form-group">
+                            <label>Profile Photo (Optional)</label>
+                            <input type="file" id="profilePhoto" class="form-control" accept="image/*">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Career Objective / Summary</label>
+                        <textarea id="objective" class="form-control" rows="4" placeholder="Innovative professional with 3+ years experience..."></textarea>
+                    </div>
+                </div>
+
+                <!-- 2. Education Details -->
+                <div id="sec-education" class="form-section">
+                    <h3>Education Details</h3>
+                    <div id="education-container"></div>
+                    <button type="button" class="btn add-btn" id="add-education-btn"><i class="fa-solid fa-plus"></i> Add Education</button>
+                </div>
+
+                <!-- 3. Skills Section -->
+                <div id="sec-skills" class="form-section">
+                    <h3>Skills</h3>
+                    <div class="form-group">
+                        <label>Technical Skills (comma-separated)</label>
+                        <input type="text" id="techSkills" class="form-control" placeholder="JavaScript, React, Node.js, Python, SQL">
+                    </div>
+                    <div class="form-group">
+                        <label>Programming Languages (comma-separated)</label>
+                        <input type="text" id="progLanguages" class="form-control" placeholder="JavaScript, Python, TypeScript, HTML/CSS">
+                    </div>
+                    <div class="form-group">
+                        <label>Soft Skills (comma-separated)</label>
+                        <input type="text" id="softSkills" class="form-control" placeholder="Communication, Leadership, Problem Solving">
+                    </div>
+                    <div class="form-group">
+                        <label>Tools & Technologies (comma-separated)</label>
+                        <input type="text" id="tools" class="form-control" placeholder="Git, Docker, AWS, VS Code, Postman">
+                    </div>
+                </div>
+
+                <!-- 4. Work Experience -->
+                <div id="sec-experience" class="form-section">
+                    <h3>Work Experience</h3>
+                    <div id="experience-container"></div>
+                    <button type="button" class="btn add-btn" id="add-experience-btn"><i class="fa-solid fa-plus"></i> Add Experience</button>
+                </div>
+
+                <!-- 5. Projects Section -->
+                <div id="sec-projects" class="form-section">
+                    <h3>Projects</h3>
+                    <div id="projects-container"></div>
+                    <button type="button" class="btn add-btn" id="add-project-btn"><i class="fa-solid fa-plus"></i> Add Project</button>
+                </div>
+
+                <!-- 6. Certifications & Achievements -->
+                <div id="sec-certifications" class="form-section">
+                    <h3>Certifications & Achievements</h3>
+                    <div id="certifications-container"></div>
+                    <button type="button" class="btn add-btn" id="add-certification-btn"><i class="fa-solid fa-plus"></i> Add Certification</button>
+                </div>
+            </div>
+
+            <!-- PREVIEW SIDE -->
+            <div class="preview-panel">
+                <div class="template-selector">
+                    <button class="tpl-btn active" data-template="template-modern">Modern Professional</button>
+                    <button class="tpl-btn" data-template="template-minimal">Simple Minimal</button>
+                    <button class="tpl-btn" data-template="template-creative">Creative Colorful</button>
+                </div>
+
+                <div id="resume-paper" class="resume-paper template-modern">
+                    <!-- Dynamic Resume Content rendered via JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        const STORAGE_KEY = 'pro_resume_data';
+
+        const defaultResumeData = {
+            personal: {
+                fullName: "Alex Morgan",
+                jobTitle: "Senior Software Engineer",
+                email: "alex.morgan@example.com",
+                phone: "+1 (555) 234-5678",
+                address: "San Francisco, CA",
+                linkedin: "linkedin.com/in/alexmorgan",
+                github: "github.com/alexmorgan",
+                photo: "",
+                objective: "Passionate software engineer with over 5 years of experience building scalable web applications, optimizing backend architectures, and leading high-performing cross-functional teams."
+            },
+            education: [
+                {
+                    college: "University of California, Berkeley",
+                    degree: "Bachelor of Science",
+                    specialization: "Computer Science",
+                    year: "2016 - 2020",
+                    score: "3.8 GPA"
+                }
+            ],
+            skills: {
+                techSkills: "JavaScript, React, Node.js, TypeScript, GraphQL, REST APIs",
+                progLanguages: "JavaScript, Python, C++, HTML5/CSS3",
+                softSkills: "Team Leadership, Agile/Scrum, Communication, Time Management",
+                tools: "Git, Docker, AWS, Webpack, Jest"
+            },
+            experience: [
+                {
+                    company: "TechCorp Solutions",
+                    role: "Frontend Developer",
+                    startDate: "Jan 2021",
+                    endDate: "Present",
+                    description: "• Developed responsive UI components using React and Tailwind CSS.\n• Improved website load speed by 35% through image optimization and lazy loading.\n• Collaborated with UX/UI designers to ensure seamless user experiences."
+                }
+            ],
+            projects: [
+                {
+                    title: "E-Commerce Analytics Dashboard",
+                    tech: "React, Node.js, Chart.js",
+                    link: "github.com/alexmorgan/ecommerce-dash",
+                    description: "Built a full-stack real-time analytics dashboard to track customer purchases, conversion rates, and revenue metrics with custom report generation."
+                }
+            ],
+            certifications: [
+                {
+                    name: "AWS Certified Solutions Architect",
+                    org: "Amazon Web Services",
+                    year: "2023",
+                    details: "Credential ID: AWS-983211 - Validated technical expertise in designing distributed systems on AWS."
+                }
+            ],
+            activeTemplate: "template-modern"
+        };
+
+        let resumeData = loadDataFromStorage();
+
+        function loadDataFromStorage() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                try {
+                    return JSON.parse(saved);
+                } catch (error) {
+                    console.error("Failed to parse saved resume data:", error);
+                }
+            }
+            return JSON.parse(JSON.stringify(defaultResumeData));
+        }
+
+        function saveToStorage() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(resumeData));
+        }
+
+        function resetStorage() {
+            localStorage.removeItem(STORAGE_KEY);
+            location.reload();
+        }
+
+        function saveAndRender() {
+            saveToStorage();
+            renderResume();
+        }
+
+        // App Initialization
+        window.addEventListener('DOMContentLoaded', () => {
+            populateFormFields();
+            renderResume();
+            setupEventListeners();
+        });
+
+        function populateFormFields() {
+            document.getElementById('fullName').value = resumeData.personal.fullName || '';
+            document.getElementById('jobTitle').value = resumeData.personal.jobTitle || '';
+            document.getElementById('email').value = resumeData.personal.email || '';
+            document.getElementById('phone').value = resumeData.personal.phone || '';
+            document.getElementById('address').value = resumeData.personal.address || '';
+            document.getElementById('linkedin').value = resumeData.personal.linkedin || '';
+            document.getElementById('github').value = resumeData.personal.github || '';
+            document.getElementById('objective').value = resumeData.personal.objective || '';
+
+            document.getElementById('techSkills').value = resumeData.skills.techSkills || '';
+            document.getElementById('progLanguages').value = resumeData.skills.progLanguages || '';
+            document.getElementById('softSkills').value = resumeData.skills.softSkills || '';
+            document.getElementById('tools').value = resumeData.skills.tools || '';
+
+            renderEducationInputs();
+            renderExperienceInputs();
+            renderProjectInputs();
+            renderCertificationInputs();
+
+            document.querySelectorAll('.tpl-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.template === resumeData.activeTemplate);
+            });
+            document.getElementById('resume-paper').className = `resume-paper ${resumeData.activeTemplate}`;
+        }
+
+        function setupEventListeners() {
+            document.getElementById('login-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = document.getElementById('user-name-input').value.trim();
+                if (name) {
+                    resumeData.personal.fullName = name;
+                    document.getElementById('fullName').value = name;
+                    saveAndRender();
+                }
+                document.getElementById('welcome-screen').classList.remove('active');
+                document.getElementById('builder-screen').classList.add('active');
+            });
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                    document.querySelectorAll('.form-section').forEach(s => s.classList.remove('active'));
+                    btn.classList.add('active');
+                    document.getElementById(btn.dataset.target).classList.add('active');
+                });
+            });
+
+            document.querySelectorAll('.tpl-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.tpl-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    resumeData.activeTemplate = btn.dataset.template;
+                    document.getElementById('resume-paper').className = `resume-paper ${resumeData.activeTemplate}`;
+                    saveAndRender();
+                });
+            });
+
+            ['fullName', 'jobTitle', 'email', 'phone', 'address', 'linkedin', 'github', 'objective'].forEach(id => {
+                document.getElementById(id).addEventListener('input', (e) => {
+                    resumeData.personal[id] = e.target.value;
+                    saveAndRender();
+                });
+            });
+
+            document.getElementById('profilePhoto').addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    resumeData.personal.photo = event.target.result;
+                    saveAndRender();
+                };
+                reader.readAsDataURL(file);
+            });
+
+            ['techSkills', 'progLanguages', 'softSkills', 'tools'].forEach(id => {
+                document.getElementById(id).addEventListener('input', (e) => {
+                    resumeData.skills[id] = e.target.value;
+                    saveAndRender();
+                });
+            });
+
+            document.getElementById('add-education-btn').addEventListener('click', () => {
+                resumeData.education.push({ college: "", degree: "", specialization: "", year: "", score: "" });
+                renderEducationInputs();
+                saveAndRender();
+            });
+
+            document.getElementById('add-experience-btn').addEventListener('click', () => {
+                resumeData.experience.push({ company: "", role: "", startDate: "", endDate: "", description: "" });
+                renderExperienceInputs();
+                saveAndRender();
+            });
+
+            document.getElementById('add-project-btn').addEventListener('click', () => {
+                resumeData.projects.push({ title: "", tech: "", link: "", description: "" });
+                renderProjectInputs();
+                saveAndRender();
+            });
+
+            document.getElementById('add-certification-btn').addEventListener('click', () => {
+                resumeData.certifications.push({ name: "", org: "", year: "", details: "" });
+                renderCertificationInputs();
+                saveAndRender();
+            });
+
+            document.addEventListener('input', (e) => {
+                const idx = e.target.dataset.index;
+                if (idx === undefined) return;
+
+                if (e.target.classList.contains('edu-college')) resumeData.education[idx].college = e.target.value;
+                if (e.target.classList.contains('edu-degree')) resumeData.education[idx].degree = e.target.value;
+                if (e.target.classList.contains('edu-spec')) resumeData.education[idx].specialization = e.target.value;
+                if (e.target.classList.contains('edu-year')) resumeData.education[idx].year = e.target.value;
+                if (e.target.classList.contains('edu-score')) resumeData.education[idx].score = e.target.value;
+
+                if (e.target.classList.contains('exp-company')) resumeData.experience[idx].company = e.target.value;
+                if (e.target.classList.contains('exp-role')) resumeData.experience[idx].role = e.target.value;
+                if (e.target.classList.contains('exp-start')) resumeData.experience[idx].startDate = e.target.value;
+                if (e.target.classList.contains('exp-end')) resumeData.experience[idx].endDate = e.target.value;
+                if (e.target.classList.contains('exp-desc')) resumeData.experience[idx].description = e.target.value;
+
+                if (e.target.classList.contains('proj-title')) resumeData.projects[idx].title = e.target.value;
+                if (e.target.classList.contains('proj-tech')) resumeData.projects[idx].tech = e.target.value;
+                if (e.target.classList.contains('proj-link')) resumeData.projects[idx].link = e.target.value;
+                if (e.target.classList.contains('proj-desc')) resumeData.projects[idx].description = e.target.value;
+
+                if (e.target.classList.contains('cert-name')) resumeData.certifications[idx].name = e.target.value;
+                if (e.target.classList.contains('cert-org')) resumeData.certifications[idx].org = e.target.value;
+                if (e.target.classList.contains('cert-year')) resumeData.certifications[idx].year = e.target.value;
+                if (e.target.classList.contains('cert-details')) resumeData.certifications[idx].details = e.target.value;
+
+                saveAndRender();
+            });
+
+            document.getElementById('print-btn').addEventListener('click', () => window.print());
+            document.getElementById('reset-btn').addEventListener('click', () => {
+                if (confirm("Are you sure you want to reset all resume data?")) {
+                    resetStorage();
+                }
+            });
+        }
+
+        // Dynamic Input Renderers
+        function renderEducationInputs() {
+            const container = document.getElementById('education-container');
+            container.innerHTML = '';
+            resumeData.education.forEach((edu, index) => {
+                container.innerHTML += `
+                    <div class="dynamic-item">
+                        <button type="button" class="btn btn-danger remove-btn" onclick="removeEdu(${index})"><i class="fa-solid fa-trash"></i></button>
+                        <div class="row">
+                            <div class="form-group"><label>College / University</label><input type="text" class="form-control edu-college" data-index="${index}" value="${edu.college}"></div>
+                            <div class="form-group"><label>Degree</label><input type="text" class="form-control edu-degree" data-index="${index}" value="${edu.degree}"></div>
+                        </div>
+                        <div class="row">
+                            <div class="form-group"><label>Specialization</label><input type="text" class="form-control edu-spec" data-index="${index}" value="${edu.specialization}"></div>
+                            <div class="form-group"><label>Year of Passing</label><input type="text" class="form-control edu-year" data-index="${index}" value="${edu.year}"></div>
+                        </div>
+                        <div class="form-group"><label>CGPA / Percentage</label><input type="text" class="form-control edu-score" data-index="${index}" value="${edu.score}"></div>
+                    </div>
+                `;
+            });
+        }
+
+        function renderExperienceInputs() {
+            const container = document.getElementById('experience-container');
+            container.innerHTML = '';
+            resumeData.experience.forEach((exp, index) => {
+                container.innerHTML += `
+                    <div class="dynamic-item">
+                        <button type="button" class="btn btn-danger remove-btn" onclick="removeExp(${index})"><i class="fa-solid fa-trash"></i></button>
+                        <div class="row">
+                            <div class="form-group"><label>Company Name</label><input type="text" class="form-control exp-company" data-index="${index}" value="${exp.company}"></div>
+                            <div class="form-group"><label>Job Role</label><input type="text" class="form-control exp-role" data-index="${index}" value="${exp.role}"></div>
+                        </div>
+                        <div class="row">
+                            <div class="form-group"><label>Start Date</label><input type="text" class="form-control exp-start" data-index="${index}" value="${exp.startDate}"></div>
+                            <div class="form-group"><label>End Date</label><input type="text" class="form-control exp-end" data-index="${index}" value="${exp.endDate}"></div>
+                        </div>
+                        <div class="form-group"><label>Job Description & Responsibilities</label><textarea class="form-control exp-desc" rows="3" data-index="${index}">${exp.description}</textarea></div>
+                    </div>
+                `;
+            });
+        }
+
+        function renderProjectInputs() {
+            const container = document.getElementById('projects-container');
+            container.innerHTML = '';
+            resumeData.projects.forEach((proj, index) => {
+                container.innerHTML += `
+                    <div class="dynamic-item">
+                        <button type="button" class="btn btn-danger remove-btn" onclick="removeProj(${index})"><i class="fa-solid fa-trash"></i></button>
+                        <div class="row">
+                            <div class="form-group"><label>Project Title</label><input type="text" class="form-control proj-title" data-index="${index}" value="${proj.title}"></div>
+                            <div class="form-group"><label>Technologies Used</label><input type="text" class="form-control proj-tech" data-index="${index}" value="${proj.tech}"></div>
+                        </div>
+                        <div class="form-group"><label>Project Link</label><input type="text" class="form-control proj-link" data-index="${index}" value="${proj.link}"></div>
+                        <div class="form-group"><label>Project Description</label><textarea class="form-control proj-desc" rows="2" data-index="${index}">${proj.description}</textarea></div>
+                    </div>
+                `;
+            });
+        }
+
+        function renderCertificationInputs() {
+            const container = document.getElementById('certifications-container');
+            container.innerHTML = '';
+            resumeData.certifications.forEach((cert, index) => {
+                container.innerHTML += `
+                    <div class="dynamic-item">
+                        <button type="button" class="btn btn-danger remove-btn" onclick="removeCert(${index})"><i class="fa-solid fa-trash"></i></button>
+                        <div class="row">
+                            <div class="form-group"><label>Certification Name</label><input type="text" class="form-control cert-name" data-index="${index}" value="${cert.name}"></div>
+                            <div class="form-group"><label>Issuing Organization</label><input type="text" class="form-control cert-org" data-index="${index}" value="${cert.org}"></div>
+                        </div>
+                        <div class="row">
+                            <div class="form-group"><label>Year</label><input type="text" class="form-control cert-year" data-index="${index}" value="${cert.year}"></div>
+                            <div class="form-group"><label>Details / Badge ID</label><input type="text" class="form-control cert-details" data-index="${index}" value="${cert.details}"></div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        window.removeEdu = function(index) { resumeData.education.splice(index, 1); renderEducationInputs(); saveAndRender(); };
+        window.removeExp = function(index) { resumeData.experience.splice(index, 1); renderExperienceInputs(); saveAndRender(); };
+        window.removeProj = function(index) { resumeData.projects.splice(index, 1); renderProjectInputs(); saveAndRender(); };
+        window.removeCert = function(index) { resumeData.certifications.splice(index, 1); renderCertificationInputs(); saveAndRender(); };
+
+        // Preview Rendering Engine
+        function renderResume() {
+            const resumePaper = document.getElementById('resume-paper');
+            const p = resumeData.personal;
+            const tpl = resumeData.activeTemplate;
+            const photoHTML = p.photo ? `<img src="${p.photo}" alt="Profile Photo" class="res-avatar">` : '';
+
+            if (tpl === 'template-modern') {
+                resumePaper.innerHTML = `
+                    <div class="res-header">
+                        <div class="header-left">
+                            ${photoHTML}
+                            <div>
+                                <div class="res-name">${p.fullName || 'Your Name'}</div>
+                                <div class="res-title">${p.jobTitle || 'Professional Title'}</div>
+                            </div>
+                        </div>
+                        <div class="res-contact-info">
+                            ${p.email ? `<div><i class="fa-solid fa-envelope"></i> ${p.email}</div>` : ''}
+                            ${p.phone ? `<div><i class="fa-solid fa-phone"></i> ${p.phone}</div>` : ''}
+                            ${p.address ? `<div><i class="fa-solid fa-location-dot"></i> ${p.address}</div>` : ''}
+                            ${p.linkedin ? `<div><i class="fa-brands fa-linkedin"></i> ${p.linkedin}</div>` : ''}
+                            ${p.github ? `<div><i class="fa-brands fa-github"></i> ${p.github}</div>` : ''}
+                        </div>
+                    </div>
+                    ${p.objective ? `<div class="res-section-title">Career Objective</div><div class="res-desc">${p.objective}</div>` : ''}
+                    ${renderExperienceHTML()}
+                    ${renderEducationHTML()}
+                    ${renderSkillsHTML()}
+                    ${renderProjectsHTML()}
+                    ${renderCertificationsHTML()}
+                `;
+            } else if (tpl === 'template-minimal') {
+                resumePaper.innerHTML = `
+                    <div class="res-header">
+                        ${photoHTML}
+                        <div class="res-name">${p.fullName || 'Your Name'}</div>
+                        <div style="font-size: 0.95rem; font-weight: 500; color: #444; margin-top: 2px;">${p.jobTitle || ''}</div>
+                        <div class="res-contact-info">
+                            ${p.email ? `<span>${p.email}</span>` : ''}
+                            ${p.phone ? `<span>${p.phone}</span>` : ''}
+                            ${p.address ? `<span>${p.address}</span>` : ''}
+                            ${p.linkedin ? `<span>${p.linkedin}</span>` : ''}
+                            ${p.github ? `<span>${p.github}</span>` : ''}
+                        </div>
+                    </div>
+                    ${p.objective ? `<div class="res-section-title">Profile Summary</div><div class="res-desc">${p.objective}</div>` : ''}
+                    ${renderExperienceHTML()}
+                    ${renderEducationHTML()}
+                    ${renderSkillsHTML()}
+                    ${renderProjectsHTML()}
+                    ${renderCertificationsHTML()}
+                `;
+            } else if (tpl === 'template-creative') {
+                resumePaper.innerHTML = `
+                    <div class="template-creative-grid">
+                        <div class="left-col">
+                            ${photoHTML}
+                            <div style="font-size: 1.3rem; font-weight: 700; color: white; margin-bottom: 4px;">${p.fullName || 'Name'}</div>
+                            <div style="font-size: 0.85rem; color: #38bdf8; margin-bottom: 15px;">${p.jobTitle || ''}</div>
+                            <h3>Contact</h3>
+                            ${p.email ? `<p><i class="fa-solid fa-envelope"></i> ${p.email}</p>` : ''}
+                            ${p.phone ? `<p><i class="fa-solid fa-phone"></i> ${p.phone}</p>` : ''}
+                            ${p.address ? `<p><i class="fa-solid fa-location-dot"></i> ${p.address}</p>` : ''}
+                            ${p.linkedin ? `<p><i class="fa-brands fa-linkedin"></i> ${p.linkedin}</p>` : ''}
+                            ${p.github ? `<p><i class="fa-brands fa-github"></i> ${p.github}</p>` : ''}
+                            <h3>Skills</h3>
+                            ${resumeData.skills.techSkills ? `<p><strong>Tech:</strong> ${resumeData.skills.techSkills}</p>` : ''}
+                            ${resumeData.skills.progLanguages ? `<p><strong>Languages:</strong> ${resumeData.skills.progLanguages}</p>` : ''}
+                            ${resumeData.skills.tools ? `<p><strong>Tools:</strong> ${resumeData.skills.tools}</p>` : ''}
+                            ${resumeData.skills.softSkills ? `<p><strong>Soft Skills:</strong> ${resumeData.skills.softSkills}</p>` : ''}
+                        </div>
+                        <div class="right-col">
+                            ${p.objective ? `<div class="res-section-title">Profile</div><div class="res-desc">${p.objective}</div>` : ''}
+                            ${renderExperienceHTML()}
+                            ${renderEducationHTML()}
+                            ${renderProjectsHTML()}
+                            ${renderCertificationsHTML()}
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function renderExperienceHTML() {
+            if (!resumeData.experience.length) return '';
+            return `<div class="res-section-title">Work Experience</div>` + resumeData.experience.map(e => `
+                <div style="margin-bottom: 10px;">
+                    <div class="res-item-header"><span>${e.role || 'Job Role'}</span><span>${e.startDate} - ${e.endDate}</span></div>
+                    <div class="res-item-sub"><span>${e.company || 'Company Name'}</span></div>
+                    <div class="res-desc">${e.description}</div>
+                </div>
+            `).join('');
+        }
+
+        function renderEducationHTML() {
+            if (!resumeData.education.length) return '';
+            return `<div class="res-section-title">Education</div>` + resumeData.education.map(e => `
+                <div style="margin-bottom: 8px;">
+                    <div class="res-item-header"><span>${e.degree || ''} ${e.specialization ? 'in ' + e.specialization : ''}</span><span>${e.year || ''}</span></div>
+                    <div class="res-item-sub"><span>${e.college || ''}</span><span>${e.score ? 'Score: ' + e.score : ''}</span></div>
+                </div>
+            `).join('');
+        }
+
+        function renderSkillsHTML() {
+            const s = resumeData.skills;
+            if (!s.techSkills && !s.progLanguages && !s.softSkills && !s.tools) return '';
+            return `
+                <div class="res-section-title">Skills</div>
+                <div style="font-size: 0.85rem; line-height: 1.6;">
+                    ${s.techSkills ? `<div><strong>Technical Skills:</strong> ${s.techSkills}</div>` : ''}
+                    ${s.progLanguages ? `<div><strong>Languages:</strong> ${s.progLanguages}</div>` : ''}
+                    ${s.tools ? `<div><strong>Tools & Tech:</strong> ${s.tools}</div>` : ''}
+                    ${s.softSkills ? `<div><strong>Soft Skills:</strong> ${s.softSkills}</div>` : ''}
+                </div>
+            `;
+        }
+
+        function renderProjectsHTML() {
+            if (!resumeData.projects.length) return '';
+            return `<div class="res-section-title">Projects</div>` + resumeData.projects.map(pr => `
+                <div style="margin-bottom: 8px;">
+                    <div class="res-item-header"><span>${pr.title || 'Project Title'} ${pr.link ? `(${pr.link})` : ''}</span><span>${pr.tech || ''}</span></div>
+                    <div class="res-desc">${pr.description}</div>
+                </div>
+            `).join('');
+        }
+
+        function renderCertificationsHTML() {
+            if (!resumeData.certifications.length) return '';
+            return `<div class="res-section-title">Certifications & Achievements</div>` + resumeData.certifications.map(c => `
+                <div style="margin-bottom: 6px;">
+                    <div class="res-item-header"><span>${c.name} ${c.org ? `(${c.org})` : ''}</span><span>${c.year}</span></div>
+                    <div class="res-desc">${c.details}</div>
+                </div>
+            `).join('');
+        }
+    </script>
+</body>
+</html>
